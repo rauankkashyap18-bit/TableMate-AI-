@@ -1,0 +1,121 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServeAI V2 | Royal Bites</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b1220;color:#f7f8fb;font-family:Arial,sans-serif;display:grid;place-items:center;padding:14px}
+.app{width:100%;max-width:460px;height:min(780px,94vh);min-height:560px;background:#121e30;border:1px solid #31445f;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 60px #0008}
+header{padding:17px 18px;background:#1a2a40;display:flex;align-items:center;gap:12px}
+.logo{height:44px;width:44px;border-radius:14px;background:#e7ad5b;color:#172235;display:grid;place-items:center;font-weight:800;font-size:23px}
+.brand{flex:1}.brand h1{font-size:18px;margin:0 0 5px}.brand p{font-size:12px;color:#aebed1;margin:0}
+.status{font-size:11px;color:#72e0a5;white-space:nowrap}
+.messages{flex:1;overflow-y:auto;padding:17px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:15px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.bot{background:#263951;align-self:flex-start;border-bottom-left-radius:5px}
+.user{background:#e7ad5b;color:#172235;align-self:flex-end;border-bottom-right-radius:5px}
+.quick{padding:0 13px 12px;display:flex;gap:7px;flex-wrap:wrap}
+.quick button{border:1px solid #52647d;background:#1a2a40;color:#f1c47e;border-radius:18px;padding:9px 11px;font-size:12px}
+form{display:flex;gap:8px;padding:12px;background:#1a2a40}
+input{min-width:0;flex:1;padding:13px;border:1px solid #465b76;border-radius:12px;background:#0e1827;color:white;font-size:14px;outline:none}
+form button,.bookbtn{border:0;border-radius:12px;background:#e7ad5b;color:#172235;padding:0 17px;font-weight:700}
+footer{text-align:center;padding:9px;color:#91a2b8;font-size:10px}
+.booking{display:grid;gap:8px;margin-top:10px;width:100%;max-width:260px}
+.booking input{width:100%;flex:none}
+.booking button{border:0;border-radius:10px;padding:12px;background:#e7ad5b;color:#172235;font-weight:700}
+.note{font-size:11px;color:#b7c4d5}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">S</div>
+  <div class="brand"><h1>ServeAI</h1><p>Royal Bites · Restaurant Assistant</p></div>
+  <div class="status">● Online</div>
+</header>
+
+<main class="messages" id="messages" aria-live="polite">
+  <div class="msg bot">Welcome to <b>Royal Bites!</b> 👋<br>I'm ServeAI, your virtual restaurant assistant.<br><br>You can ask about our menu, timings, location, or request a table booking.</div>
+</main>
+
+<div class="quick">
+  <button type="button" onclick="send('Show menu')">🍽 Menu</button>
+  <button type="button" onclick="send('Opening hours')">🕒 Hours</button>
+  <button type="button" onclick="send('Where are you located?')">📍 Location</button>
+  <button type="button" onclick="showBooking()">📅 Book a table</button>
+</div>
+
+<form id="chatForm">
+  <input id="userInput" placeholder="Type your message..." autocomplete="off" aria-label="Your message">
+  <button type="submit">Send</button>
+</form>
+<footer>ServeAI V2 · Demo assistant</footer>
+</div>
+
+<script>
+const messages = document.getElementById('messages');
+const input = document.getElementById('userInput');
+
+function addMessage(text, who) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.innerHTML = text;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+function send(text) {
+  const message = (text || input.value).trim();
+  if (!message) return;
+  addMessage(escapeHTML(message), 'user');
+  input.value = '';
+  setTimeout(() => addMessage(getReply(message), 'bot'), 250);
+}
+function escapeHTML(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function getReply(message) {
+  const t = message.toLowerCase();
+  if (t.includes('menu') || t.includes('food') || t.includes('price'))
+    return '<b>🍽 Royal Bites – Sample Menu</b><br>🍕 Pizza — ₹199<br>🍔 Burger — ₹129<br>🍝 Pasta — ₹179<br>🥤 Cold Coffee — ₹99<br><br>These are demo menu items and prices.';
+  if (t.includes('hour') || t.includes('time') || t.includes('open') || t.includes('close'))
+    return '🕒 <b>Opening hours</b><br>Daily: 10:00 AM – 10:00 PM<br><span class="note">Demo timings — please confirm with restaurant staff.</span>';
+  if (t.includes('location') || t.includes('address') || t.includes('where'))
+    return '📍 <b>Royal Bites</b><br>Haldwani, Uttarakhand<br><span class="note">Demo location. Replace with the restaurant’s real address.</span>';
+  if (t.includes('book') || t.includes('table') || t.includes('reservation'))
+    return 'Sure! Tap the <b>📅 Book a table</b> button above and fill in your details. Your request will be shown as a demo confirmation.';
+  if (t.includes('hello') || t.includes('hi') || t.includes('hey'))
+    return 'Hello! 👋 Welcome to Royal Bites. Would you like to see our menu or request a table?';
+  if (t.includes('thank'))
+    return 'You’re welcome! 😊 Let me know if you need anything else.';
+  return 'Thanks for your message! I can help with the menu, opening hours, location, and table booking. Try one of the quick buttons below.';
+}
+function showBooking() {
+  addMessage('I’d like to request a table booking.', 'user');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+  wrap.innerHTML = '<b>📅 Table booking request</b><form class="booking" id="bookingForm"><input name="name" placeholder="Your name" required maxlength="60"><input name="phone" placeholder="Phone number" inputmode="tel" required maxlength="20"><input name="date" type="date" required><input name="time" type="time" required><input name="guests" type="number" min="1" max="20" value="2" required><button type="submit">Submit request</button></form><p class="note">This demo does not send details to the restaurant.</p>';
+  messages.appendChild(wrap);
+  const dateField = wrap.querySelector('[name="date"]');
+  dateField.min = new Date().toISOString().slice(0,10);
+  wrap.querySelector('#bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const data = new FormData(e.target);
+    const name = escapeHTML(data.get('name'));
+    const phone = escapeHTML(data.get('phone'));
+    const date = escapeHTML(data.get('date'));
+    const time = escapeHTML(data.get('time'));
+    const guests = escapeHTML(data.get('guests'));
+    e.target.remove();
+    addMessage('Your table booking request has been submitted to Royal Bites.<br><br><b>This is not a confirmed reservation yet.</b> Restaurant staff must review your request and contact you to confirm.<br><br>Name: ' + name + '<br>Phone: ' + phone + '<br>Date: ' + date + '<br>Time: ' + time + '<br>Guests: ' + guests, 'bot');
+  });
+  messages.scrollTop = messages.scrollHeight;
+}
+document.getElementById('chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  send();
+});
+</script>
+</body>
+</html>
